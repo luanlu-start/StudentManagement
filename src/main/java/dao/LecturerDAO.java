@@ -1,0 +1,166 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package dao;
+
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
+import model.Department;
+import model.Lecturer;
+import utils.DBContext;
+
+/**
+ *
+ * @author Legion
+ */
+public class LecturerDAO extends DBContext {
+
+    private DepartmentDAO depDAO = new DepartmentDAO();
+
+    public List<Lecturer> getAllLecturer() {
+        List<Lecturer> list = new ArrayList<>();
+        String sql = "SELECT Lecturers.id, Lecturers.name, Lecturers.email, Lecturers.departmentCode, Lecturers.phone, Lecturers.title "
+                + "FROM Lecturers LEFT JOIN "
+                + "Departments ON Lecturers.departmentCode = Departments.Code";
+        try {
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                int id = rs.getInt("id");
+                String name = rs.getString("name");
+                String email = rs.getString("email");
+
+                Department department = depDAO.getDepartmentByCode(rs.getString("departmentCode"));
+
+                String phone = rs.getString("phone");
+                String title = rs.getString("title");
+                Lecturer lecturer = new Lecturer(id, name, email, phone, title, department);
+
+                list.add(lecturer);
+
+            }
+        } catch (Exception e) {
+            System.out.println("Fail to get all lecturer: " + e.getMessage());
+        }
+        return list;
+    }
+
+    public Lecturer getLecturerById(int id) {
+        String sql = "SELECT * FROM Lecturers WHERE id = ?";
+        try {
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setInt(1, id);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                String name = rs.getString("name");
+                String email = rs.getString("email");
+
+                Department department = depDAO.getDepartmentByCode(rs.getString("departmentCode"));
+
+                String phone = rs.getString("phone");
+                String title = rs.getString("title");
+                Lecturer lecturer = new Lecturer(id, name, email, phone, title, department);
+
+                return lecturer;
+
+            }
+        } catch (Exception e) {
+            System.out.println("Fail to get lecturer by ID: " + e.getMessage());
+        }
+        return null;
+    }
+
+    public Boolean updateLecturerById(Lecturer lecturer) {
+        String sql = "UPDATE [dbo].[Lecturers] "
+                + "SET [name] = ? "
+                + "      ,[email] = ? "
+                + "      ,[departmentCode] = ? "
+                + "      ,[phone] = ? "
+                + "      ,[title] = ? "
+                + " WHERE id = ?";
+        try {
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, lecturer.getName());
+            ps.setString(2, lecturer.getEmail());
+            ps.setString(3, lecturer.getDepartment().getCode());
+            ps.setString(4, lecturer.getPhone());
+            ps.setString(5, lecturer.getTitle());
+            ps.setInt(6, lecturer.getId());
+            int row = ps.executeUpdate();
+            if (row > 0) {
+                return true;
+            }
+        } catch (Exception e) {
+            System.out.println("Fail to update lecturer: " + e.getMessage());
+        }
+        return false;
+    }
+
+    public boolean deleteLecturerById(int id) {
+        String sql = "DELETE FROM Lecturers WHERE id = ?";
+        try {
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setInt(1, id);
+            int row = ps.executeUpdate();
+            if (row > 0) {
+                return true;
+            }
+        } catch (Exception e) {
+            System.out.println("Fail to delete lecturer! " + e.getMessage());
+        }
+        return false;
+    }
+
+    public boolean addNewLecturer(Lecturer lecturer) {
+        String sql = "INSERT INTO [dbo].[Lecturers] "
+                + "           ([name] "
+                + "           ,[email] "
+                + "           ,[departmentCode] "
+                + "           ,[phone] "
+                + "           ,[title]) "
+                + "     VALUES (?, ?, ?, ?, ?)";
+        try {
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, lecturer.getName());
+            ps.setString(2, lecturer.getEmail());
+            ps.setString(3, lecturer.getDepartment().getCode());
+            ps.setString(4, lecturer.getPhone());
+            ps.setString(5, lecturer.getTitle());
+            
+            int row = ps.executeUpdate();
+            if(row > 0){
+            return true;
+            }
+        } catch (Exception e) {
+            System.out.println("Fail to add new lecturer: " +e.getMessage());
+        }
+        return false;
+    }
+
+    public static void main(String[] args) {
+        LecturerDAO dao = new LecturerDAO();
+//        List<Lecturer> list = dao.getAllLecturer();
+//        for (Lecturer lecturer : list) {
+//            System.out.println(lecturer);
+//        }
+
+//        String name = "Nguyễn Hoàng Hoàng";
+//        String email = "hoangntt@fpt.edu.vn";
+//        String depCode = "SE";
+//
+//        DepartmentDAO depdao = new DepartmentDAO();
+//        Department dep = depdao.getDepartmentByCode(depCode);
+//        String phone = "0901234565";
+//        String title = "Ths";
+//
+//        Lecturer lecturer = new Lecturer(1, name, email, phone, title, dep);
+//        dao.addNewLecturer(lecturer);
+//
+//        Lecturer l = dao.getLecturerById(4);
+//        System.out.println(l);
+
+    }
+}
